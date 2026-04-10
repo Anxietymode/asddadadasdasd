@@ -1,51 +1,100 @@
-// Let ozgaririb boladi aiymatini
-// const ozgarib bolmaydi aiymatini
-
-// ozgaruvchini elon qilish qoidalari
-// ozgaruvchini nomlayotganda boshi raqam bilan boshlanmasligi kerak
-// $ va_bilan boshi boshlanish mumkin
-// ozgaruvchini nomida bo'sh joy bo'lmasligi kerak
-// ozgaruvchini nomida CamelCase maxsus belgilar bo'lmasligi kerak
-let phone = "iPhone 17 Pro Max"
-let price = 1599
-price = 1000;
-let ram = "8gb"
-let memory = "memoria 256gb"
-let display = "display 6.7 inches"
-let color = "grey color"
-let camera = "48mp camera"
-let data = "2025 model"
-let month = "november"
-let edition = "steve jobs edition"
-
-console.log(phone)
-console.log(price)
-console.log(ram)
-console.log(memory)
-console.log(display)
-console.log(color)
-console.log(camera)
-console.log(data)
-console.log(month)
-console.log(edition)
-
-// const
-const num = 100;
-console. log(num)
-
-// data-typse[MALIMOT-TURLARI]
-// PRIMATIVE
-1/**  
-1.NUMBER-SONLARI
-2.STRING
-3.BOOLEAN
-4.UNDEFINED
-5.NULL
-6.SYMBOL
-7.BIGINT
- */
-// NON-PRIMATIVE
 /**
- 2.OBJECT
- 3.FUNCTION
+ * ENGINE: Particle System 2.0
+ * Особенности: Интерактивность, физика столкновений, оптимизация через Canvas
  */
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+let particles = [];
+const mouse = { x: null, y: null, radius: 150 };
+
+// Инициализация размеров
+const initCanvas = () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+};
+
+window.addEventListener('resize', initCanvas);
+window.addEventListener('mousemove', (e) => {
+    mouse.x = e.x;
+    mouse.y = e.y;
+});
+
+initCanvas();
+
+class Particle {
+    constructor() {
+        this.reset();
+    }
+
+    reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 2 + 1;
+        this.baseX = this.x;
+        this.baseY = this.y;
+        this.density = (Math.random() * 30) + 5; // Насколько частица "тяжелая"
+        this.color = Math.random() > 0.5 ? '#ff007f' : '#00f2ff';
+        this.velocity = Math.random() * 1.5 + 0.5; // Скорость падения
+    }
+
+    draw() {
+        ctx.fillStyle = this.color;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0; // Сброс тени для производительности
+    }
+
+    update() {
+        // Постоянное падение вниз
+        this.y += this.velocity;
+        if (this.y > canvas.height) {
+            this.y = -10;
+            this.x = Math.random() * canvas.width;
+        }
+
+        // Взаимодействие с курсором
+        let dx = mouse.x - this.x;
+        let dy = mouse.y - this.y;
+        let distance = Math.sqrt(dx * dx + dy * dy);
+        
+        if (distance < mouse.radius) {
+            const forceDirectionX = dx / distance;
+            const forceDirectionY = dy / distance;
+            const force = (mouse.radius - distance) / mouse.radius;
+            const directionX = forceDirectionX * force * this.density;
+            const directionY = forceDirectionY * force * this.density;
+
+            this.x -= directionX;
+            this.y -= directionY;
+        }
+    }
+}
+
+const createParticles = () => {
+    particles = [];
+    const count = 250; 
+    for (let i = 0; i < count; i++) {
+        particles.push(new Particle());
+    }
+};
+
+const animate = () => {
+    // Очистка с эффектом затухания (motion blur)
+    ctx.fillStyle = 'rgba(5, 5, 5, 0.15)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    particles.forEach(p => {
+        p.update();
+        p.draw();
+    });
+    
+    requestAnimationFrame(animate);
+};
+
+createParticles();
+animate();
